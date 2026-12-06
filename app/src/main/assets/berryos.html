@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>BerryOS — Grapeful Technologies</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+    body { margin:0; height:100vh; overflow:hidden; background:radial-gradient(circle at 20% 20%, #4c1d95, #090d16 70%); color:#f8fafc; display:flex; flex-direction:column; }
+    .panel { height:32px; background:rgba(15,23,42,0.88); backdrop-filter:blur(10px); border-bottom:1px solid rgba(192,132,252,0.25); display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-size:12px; z-index:100; }
+    .desktop { flex:1; position:relative; padding:18px; display:flex; flex-direction:column; flex-wrap:wrap; align-content:flex-start; gap:18px; }
+    .icon { width:82px; text-align:center; cursor:pointer; padding:8px 4px; border-radius:12px; transition:0.15s; }
+    .icon:hover { background:rgba(255,255,255,0.1); }
+    .icon .box { width:48px; height:48px; margin:0 auto 6px; border-radius:14px; background:linear-gradient(135deg,#9333ea,#4f46e5); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 6px 16px rgba(0,0,0,0.4); }
+    .icon span { font-size:12px; font-weight:600; text-shadow:0 1px 4px #000; }
+    .win { position:absolute; top:60px; left:130px; width:min(540px,90vw); height:380px; background:#0f172a; border:1px solid #a855f7; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,0.75); display:none; flex-direction:column; overflow:hidden; z-index:20; }
+    .win.open { display:flex; }
+    .win-bar { height:36px; background:#1e1035; padding:0 12px; display:flex; align-items:center; justify-content:space-between; cursor:move; border-bottom:1px solid #3b0764; font-size:13px; font-weight:700; }
+    .win-close { background:#ef4444; color:#fff; border:none; border-radius:6px; width:22px; height:22px; font-weight:700; cursor:pointer; }
+    .win-body { flex:1; padding:14px; display:flex; flex-direction:column; gap:10px; overflow:auto; user-select:text; }
+    .dock { height:56px; margin:0 auto 12px; padding:6px 14px; background:rgba(15,23,42,0.85); backdrop-filter:blur(12px); border:1px solid rgba(192,132,252,0.35); border-radius:18px; display:flex; align-items:center; gap:12px; z-index:100; }
+    .dock button { width:42px; height:42px; border-radius:12px; border:none; background:#1e293b; color:#fff; font-size:20px; cursor:pointer; transition:0.15s; }
+    .dock button:hover { transform:translateY(-4px) scale(1.08); background:#7e22ce; }
+    textarea, input { background:#1e293b; color:#fff; border:1px solid #475569; border-radius:9px; padding:9px; font-size:13px; outline:none; }
+    .btn { background:#9333ea; color:#fff; border:none; border-radius:8px; padding:8px 12px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div><strong>🫐 BerryOS 0.2</strong> • Grapeful Technologies</div>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <span id="osUser" style="color:#c084fc;font-weight:700;">Guest</span>
+      <span id="osClock"></span>
+    </div>
+  </div>
+
+  <div class="desktop" id="desktop">
+    <div class="icon" onclick="openWin('winBrowser')"><div class="box">🌐</div><span>Berry Browser</span></div><div class="icon" onclick="openWin('winMsg')"><div class="box">💬</div><span>Messages</span></div>
+    <div class="icon" onclick="openWin('winNotes')"><div class="box">📓</div><span>Grapeful Notes</span></div>
+    <div class="icon" onclick="openWin('winAI')"><div class="box">✨</div><span>Berry AI</span></div>
+    <div class="icon" onclick="openWin('winAbout')"><div class="box">💻</div><span>About BerryOS</span></div>
+  </div>
+
+  <!-- Browser Window -->
+  <div class="win" id="winBrowser" style="width:min(760px,94vw);height:460px;top:40px;left:110px;">
+    <div class="win-bar"><span>🌐 Berry Browser Mini</span><button class="win-close" onclick="closeWin('winBrowser')">✕</button></div>
+    <div class="win-body" style="padding:0;">
+      <iframe src="http://localhost:48920/home.html" style="border:none;width:100%;height:100%;"></iframe>
+    </div>
+  </div>
+
+  <!-- Notes Window -->
+  <div class="win" id="winNotes" style="top:75px;left:160px;">
+    <div class="win-bar"><span>📓 Grapeful Notebook</span><button class="win-close" onclick="closeWin('winNotes')">✕</button></div>
+    <div class="win-body">
+      <textarea id="osNote" style="flex:1;resize:none;" placeholder="Write in BerryOS (syncs with Berry Browser Notebook)..."></textarea>
+      <div style="font-size:11px;color:#94a3b8;" id="osNoteStatus">Auto-saved to BerryOS</div>
+    </div>
+  </div>
+
+  <!-- Berry AI Window -->
+  <div class="win" id="winAI" style="top:95px;left:210px;">
+    <div class="win-bar"><span>✨ Berry AI Assistant</span><button class="win-close" onclick="closeWin('winAI')">✕</button></div>
+    <div class="win-body">
+      <div id="aiChat" style="flex:1;overflow-y:auto;background:#090d16;border-radius:10px;padding:10px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
+        <div style="color:#c084fc;"><strong>Berry AI:</strong> Welcome to BerryOS! Ask me about Grapeful Technologies, Berry Browser, or BerryBook.</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="aiIn" style="flex:1;" placeholder="Ask Berry AI...">
+        <button class="btn" id="aiSend">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Window -->
+  <div class="win" id="winAbout" style="height:250px;top:120px;left:260px;">
+    <div class="win-bar"><span>💻 About BerryOS</span><button class="win-close" onclick="closeWin('winAbout')">✕</button></div>
+    <div class="win-body">
+      <div style="font-size:20px;font-weight:800;color:#c084fc;">BerryOS 0.2</div>
+      <div style="font-size:13px;color:#cbd5e1;">Built by <strong>Grapeful Technologies</strong> for the <strong>BerryBook</strong> and the web. Fast, private, and zero corporate greed.</div>
+    </div>
+  </div>
+
+  <div class="win" id="winMsg" style="top:55px;left:145px;"><div class="win-bar"><span>💬 Grapeful Messages</span><button class="win-close" onclick="closeWin('winMsg')">✕</button></div><div class="win-body"><button class="btn" style="padding:5px;font-size:11px;" onclick="loadOsMsgs()">↻ Refresh Messages</button><div id="osMsgFeed" style="flex:1;overflow-y:auto;background:#090d16;border-radius:10px;padding:10px;font-size:12px;"></div><input id="osMsgTo" placeholder="Recipient Grapeful Email"><div style="display:flex;gap:6px;"><input id="osMsgBody" style="flex:1;" placeholder="Message..."><button class="btn" onclick="sendOsMsg()">Send</button></div></div></div><div class="dock">
+    <button title="Berry Browser" onclick="openWin('winBrowser')">🌐</button><button title="Messages" onclick="openWin('winMsg')">💬</button>
+    <button title="Grapeful Notebook" onclick="openWin('winNotes')">📓</button>
+    <button title="Berry AI" onclick="openWin('winAI')">✨</button>
+    <button title="About BerryOS" onclick="openWin('winAbout')">💻</button>
+  </div>
+
+  <script>
+    let zTop = 30;
+    function openWin(id) { const w = document.getElementById(id); w.classList.add("open"); w.style.zIndex = ++zTop; }
+    function closeWin(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll(".win").forEach(win => {
+      win.onmousedown = () => win.style.zIndex = ++zTop;
+      const bar = win.querySelector(".win-bar");
+      bar.onmousedown = (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        let sx = e.clientX - win.offsetLeft, sy = e.clientY - win.offsetTop;
+        document.onmousemove = (ev) => { win.style.left = (ev.clientX - sx) + "px"; win.style.top = Math.max(32, ev.clientY - sy) + "px"; };
+        document.onmouseup = () => { document.onmousemove = null; };
+      };
+    });
+
+    const note = document.getElementById("osNote");
+    const pages = JSON.parse(localStorage.getItem("grapeful_notebook_pages") || '["","",""]');
+    note.value = pages[0] || "";
+    note.oninput = () => {
+      const p = JSON.parse(localStorage.getItem("grapeful_notebook_pages") || '["","",""]');
+      p[0] = note.value;
+      localStorage.setItem("grapeful_notebook_pages", JSON.stringify(p));
+    };
+
+    document.getElementById("aiSend").onclick = () => {
+      const q = document.getElementById("aiIn").value.trim(); if (!q) return;
+      document.getElementById("aiIn").value = "";
+      const chat = document.getElementById("aiChat");
+      chat.innerHTML += `<div><strong>You:</strong> ${q.replace(/</g,"&lt;")}</div>`;
+      let reply = "BerryOS is running smoothly! You can open Berry Browser or Grapeful Notes anytime from the dock.";
+      if (q.toLowerCase().includes("berrybook")) reply = "BerryBook is the flagship laptop hardware designed by Grapeful Technologies to run BerryOS!";
+      if (q.toLowerCase().includes("founder") || q.toLowerCase().includes("who")) reply = "Grapeful Technologies was founded by TheFounder to build fast, private software with zero corporate greed.";
+      chat.innerHTML += `<div style="color:#c084fc;"><strong>Berry AI:</strong> ${reply}</div>`;
+      chat.scrollTop = chat.scrollHeight;
+    };
+
+    const sess = JSON.parse(localStorage.getItem("grapeful_sb_session") || "null");
+    if (sess && sess.name) document.getElementById("osUser").textContent = "🟢 " + sess.name;
+    setInterval(() => { document.getElementById("osClock").textContent = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }, 1000);
+  
+const SB_U="https://"+"dedzbudcfhthkbscmnah"+".supabase.co", SB_K="sb_publishable_T_oL1P_iFBya8fM93QuFIQ_iJ17T1sR";
+async function loadOsMsgs(){const s=JSON.parse(localStorage.getItem("grapeful_sb_session")||"null");if(!s)return;const r=await fetch(SB_U+"/rest/v1/grapeful_messages?select=*&order=created_at.desc&limit=20",{headers:{"apikey":SB_K,"Authorization":"Bearer "+s.access_token}});const m=await r.json();document.getElementById("osMsgFeed").innerHTML=Array.isArray(m)&&m.length?m.reverse().map(x=>`<div style="background:#1e293b;padding:6px;border-radius:7px;margin-bottom:5px;"><b style="color:#c084fc;">${x.sender_name}</b> → ${x.recipient_email}<br>${x.body}</div>`).join(""):"No messages yet.";}
+async function sendOsMsg(){const s=JSON.parse(localStorage.getItem("grapeful_sb_session")||"null");if(!s)return alert("Sign in via Berry Browser first!");const to=document.getElementById("osMsgTo").value.trim(),body=document.getElementById("osMsgBody").value.trim();if(!to||!body)return;document.getElementById("osMsgBody").value="";await fetch(SB_U+"/rest/v1/grapeful_messages",{method:"POST",headers:{"apikey":SB_K,"Content-Type":"application/json","Authorization":"Bearer "+s.access_token},body:JSON.stringify({sender_email:s.user.email,sender_name:s.name,recipient_email:to,body})});loadOsMsgs();}
+</script>
+</body>
+</html>

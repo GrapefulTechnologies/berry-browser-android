@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Berry Browser — Grapeful Technologies</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top,#3b0764,#090d16 72%); color:#f8fafc; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+    .clock { font-size:14px; color:#c084fc; font-weight:600; margin-bottom:6px; min-height:20px; }
+    .brand { font-size:48px; font-weight:800; letter-spacing:-1px; margin-bottom:4px; background:linear-gradient(90deg,#f0abfc,#c084fc,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .sub { color:#94a3b8; margin-bottom:24px; font-size:14px; }
+    .search-wrap { width:min(660px,94vw); display:flex; gap:8px; background:#1e293b; border:1px solid #475569; border-radius:999px; padding:6px 8px 6px 14px; }
+    .search-wrap:focus-within { border-color:#c084fc; box-shadow:0 0 0 3px rgba(192,132,252,0.25); }
+    select { background:transparent; color:#e9d5ff; border:none; font-weight:600; font-size:13px; outline:none; cursor:pointer; padding-right:6px; border-right:1px solid #334155; }
+    select option { background:#1e293b; color:#fff; }
+    input.sinput { flex:1; background:transparent; border:none; color:#fff; font-size:15px; outline:none; padding:8px; }
+    button.go { padding:10px 22px; border-radius:999px; border:none; background:#9333ea; color:#fff; font-weight:600; font-size:14px; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:14px; width:min(700px,94vw); margin-top:30px; }
+    .tile { position:relative; background:rgba(30,41,59,0.78); border:1px solid rgba(148,163,184,0.18); border-radius:14px; padding:14px 10px; text-align:center; color:#e2e8f0; text-decoration:none; transition:0.15s; cursor:pointer; }
+    .tile:hover { transform:translateY(-2px); border-color:#c084fc; background:rgba(51,65,85,0.9); }
+    .dot { width:38px; height:38px; border-radius:50%; background:#9333ea; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-weight:700; color:#fff; }
+    .tile span { font-size:13px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .del { position:absolute; top:5px; right:7px; font-size:11px; color:#94a3b8; display:none; padding:2px 5px; border-radius:6px; }
+    .tile:hover .del { display:block; }
+    .del:hover { background:#ef4444; color:#fff; }
+    .acc-btn { position:fixed; top:18px; right:20px; background:rgba(15,23,42,0.9); color:#f8fafc; border:1px solid #c084fc; border-radius:999px; padding:8px 16px; font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px; z-index:99; }
+    .acc-dot { width:10px; height:10px; border-radius:50%; background:#64748b; }
+    .acc-dot.online { background:#22c55e; box-shadow:0 0 8px #22c55e; }
+    .acc-box { position:fixed; top:62px; right:20px; width:min(360px,92vw); background:rgba(15,23,42,0.97); border:1px solid #c084fc; border-radius:18px; padding:16px; display:none; flex-direction:column; gap:9px; box-shadow:0 16px 40px rgba(0,0,0,0.65); z-index:99; }
+    .acc-box.open { display:flex; }
+    .acc-tabs, .nb-pages { display:flex; gap:5px; }
+    .acc-tabs button, .nb-pages button { flex:1; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:8px; padding:6px; font-size:11px; font-weight:700; cursor:pointer; }
+    .acc-tabs button.active, .nb-pages button.active { background:#9333ea; color:#fff; border-color:#c084fc; }
+    .acc-box input, .acc-box textarea { width:100%; background:#1e293b; color:#fff; border:1px solid #475569; border-radius:8px; padding:8px 10px; font-size:13px; outline:none; font-family:inherit; }
+    .acc-row { display:flex; gap:6px; }
+    .acc-row button { flex:1; background:#334155; color:#fff; border:none; border-radius:8px; padding:8px; font-size:12px; font-weight:700; cursor:pointer; }
+    .acc-row button.prim { background:#9333ea; }
+    .msg-feed { max-height:130px; overflow-y:auto; background:#0b1120; border:1px solid #334155; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; font-size:12px; }
+    .msg-item { background:#1e293b; padding:6px 8px; border-radius:7px; }
+    .nb-btn { position:fixed; bottom:20px; right:20px; background:#9333ea; color:#fff; border:1px solid #c084fc; border-radius:999px; padding:10px 18px; font-weight:700; font-size:13px; cursor:pointer; z-index:99; }
+    .nb-box { position:fixed; bottom:68px; right:20px; width:min(350px,92vw); background:rgba(15,23,42,0.97); border:1px solid #c084fc; border-radius:16px; padding:14px; display:none; flex-direction:column; gap:8px; z-index:99; }
+    .nb-box.open { display:flex; }
+    .nb-box textarea { width:100%; height:165px; background:#1e293b; color:#f8fafc; border:1px solid #475569; border-radius:10px; padding:10px; font-family:inherit; font-size:13px; outline:none; }
+    .nb-actions { display:flex; gap:6px; justify-content:flex-end; }
+    .nb-actions button { background:#334155; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <button class="acc-btn" id="accToggle"><span class="acc-dot" id="accDot"></span><span id="accLabel">Grapeful Account</span></button>
+  <div class="acc-box" id="accBox">
+    <div id="accAuthView" style="display:flex;flex-direction:column;gap:8px;">
+      <div style="font-weight:800;font-size:15px;">Grapeful Cloud Account</div>
+      <div style="font-size:12px;color:#94a3b8;">Sign in for cloud Notebook sync & live Grapeful Messaging.</div>
+      <div class="acc-tabs"><button id="tabSignIn" class="active" type="button">Sign In</button><button id="tabSignUp" type="button">Create Account</button></div>
+      <input id="accName" type="text" placeholder="Display Name" style="display:none;">
+      <input id="accEmail" type="email" placeholder="Email">
+      <input id="accPass" type="password" placeholder="Password (6+ chars)">
+      <div id="accMsg" style="font-size:12px;color:#f472b6;"></div>
+      <div class="acc-row"><button class="prim" id="accSubmitBtn" type="button">Sign In</button></div>
+    </div>
+    <div id="accMemberView" style="display:none;flex-direction:column;gap:9px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:800;font-size:14px;" id="memberName">Member</div><div style="font-size:11px;color:#c084fc;" id="memberEmail"></div></div>
+        <button id="accLogoutBtn" type="button" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Sign Out</button>
+      </div>
+      <div class="acc-row"><button class="prim" id="cloudSyncBtn" type="button">☁ Sync Cloud Data Now</button></div>
+      <div style="font-weight:700;font-size:12px;color:#e9d5ff;border-top:1px solid #334155;padding-top:7px;">💬 Grapeful Messages</div>
+      <div class="msg-feed" id="msgFeed"><div style="color:#64748b;">No messages yet.</div></div>
+      <input id="msgTo" type="email" placeholder="Recipient Grapeful Email">
+      <div class="acc-row"><input id="msgBody" type="text" placeholder="Write a message..." style="flex:2;"><button class="prim" id="msgSendBtn" type="button">Send</button></div>
+      <div id="cloudStatus" style="font-size:11px;color:#38bdf8;"></div>
+    </div>
+  </div>
+  <div class="clock" id="clock"></div>
+  <div class="brand">Berry Browser</div>
+  <div class="sub" id="subGreeting">Grapeful Technologies • Fast, Private & Yours</div>
+  <form class="search-wrap" id="sform">
+    <select id="engine"><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option><option value="startpage">Startpage</option><option value="google">Google</option></select>
+    <input class="sinput" id="q" type="text" placeholder="Search the web or enter a URL..." autofocus>
+    <button class="go" type="submit">Go</button>
+  </form>
+  <div class="grid" id="grid"></div>
+  <button class="nb-btn" id="nbToggle">📓 Grapeful Notebook</button>
+  <div class="nb-box" id="nbBox">
+    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;"><span>📓 Grapeful Notebook</span><span id="nbStatus" style="font-size:11px;color:#94a3b8;">Saved</span></div>
+    <div class="nb-pages" id="nbPages"><button data-page="0" class="active" type="button">General</button><button data-page="1" type="button">Ideas</button><button data-page="2" type="button">Links</button></div>
+    <textarea id="nbText" placeholder="Write quick notes, ideas, or links here..."></textarea>
+    <div class="nb-actions"><button id="nbCopy" type="button">Copy</button><button id="nbClear" type="button">Clear</button></div>
+  </div>
+  <script src="newtab.js"></script>
+</body>
+</html>

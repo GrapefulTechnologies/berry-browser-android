@@ -1,0 +1,17 @@
+plugins {
+  id "com.android.application"
+}
+android {
+  namespace "tech.grapeful.berrybrowser"
+  compileSdk 34
+  defaultConfig {
+    applicationId "tech.grapeful.berrybrowser"
+    minSdk 24
+    targetSdk 34
+    versionCode 51
+    versionName "5.1"
+  }
+  buildTypes {
+    release { minifyEnabled false }
+  }
+}
