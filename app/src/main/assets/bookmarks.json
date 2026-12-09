@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Berry Home",
+    "url": "berry://home"
+  },
+  {
+    "title": "DuckDuckGo",
+    "url": "https://duckduckgo.com"
+  },
+  {
+    "title": "Proton Mail",
+    "url": "https://mail.proton.me"
+  },
+  {
+    "title": "Proton Pass",
+    "url": "https://pass.proton.me"
+  },
+  {
+    "title": "Linux Mint",
+    "url": "https://linuxmint.com"
+  },
+  {
+    "title": "GitHub",
+    "url": "https://github.com"
+  }
+]

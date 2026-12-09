@@ -1,0 +1,10 @@
+{
+  "startup_mode": "homepage",
+  "home_url": "berry://home",
+  "search_engine": "https://duckduckgo.com/?q={}",
+  "search_engine_name": "DuckDuckGo",
+  "block_trackers": true,
+  "https_only": false,
+  "show_bookmarks_bar": true,
+  "user_agent_mode": "standard"
+}

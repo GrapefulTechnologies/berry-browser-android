@@ -1,0 +1,72 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>BerryPlay</title><script src="bp_cfg.js"></script><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:radial-gradient(circle at 20% 0%,#4c1d95,#090d16 60%);color:#f8fafc;min-height:100vh;padding:22px}
+.w{max-width:1060px;margin:auto}.glass{background:rgba(15,23,42,.78);backdrop-filter:blur(16px);border:1px solid rgba(216,180,254,.28);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+button{border:none;border-radius:11px;padding:9px 15px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff}
+.sec{background:#1e293b;border:1px solid #334155}.sec.on{background:#7e22ce;border-color:#d8b4fe}
+input{width:100%;background:#020617;color:#fff;border:1px solid #6b21a8;border-radius:12px;padding:12px;margin-bottom:10px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,rgba(46,16,101,.55),rgba(15,23,42,.95));border:1px solid rgba(192,132,252,.22);border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;margin:0 4px 4px 0;display:inline-block;background:#1e293b;color:#e9d5ff}
+#modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;z-index:99}
+.pbtn{display:block;padding:12px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800;margin-top:8px}
+canvas{background:#020617;border:2px solid #a855f7;border-radius:14px;display:block;margin:12px auto}
+</style></head><body><div class="w">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+<div><h1 style="margin:0;font-size:24px">🎮 BerryPlay <span class="tag" style="background:#16a34a;color:#052e16">PRO CONSOLE</span></h1>
+<small style="color:#d8b4fe">Wanna play Fortnite on Linux? We gotchu!</small></div>
+<div><span id="idb" style="font-weight:800;margin-right:8px"></span><button id="soBtn" class="sec" style="display:none" onclick="so()">Switch ID</button>
+<a href="home.html" style="color:#e2e8f0;text-decoration:none;font-weight:700;margin-left:8px">← Home</a></div></div>
+<div id="gate" class="glass" style="max-width:390px;margin:50px auto;text-align:center"><div style="font-size:42px">🍇</div><h2>Grapeful ID Sign-In</h2>
+<input id="gu" placeholder="Grapeful Username (e.g. Linus)"><input id="gp" type="password" placeholder="Grapeful PIN">
+<button style="width:100%;padding:12px" onclick="si()">Unlock BerryPlay →</button><div id="gm" style="color:#f87171;font-size:12px;margin-top:6px"></div></div>
+<div id="hub" style="display:none"><div style="display:flex;gap:8px;margin-bottom:14px">
+<button id="bC" onclick="vc.style.display='block';vo.style.display='none';bC.className='';bO.className='sec'">☁️ Cloud Library</button>
+<button id="bO" class="sec" onclick="vc.style.display='none';vo.style.display='block';bO.className='';bC.className='sec'">🕹️ Offline Arcade</button></div>
+<div id="vc"><div class="glass" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<div><b>🪂 Featured: Fortnite Battle Royale</b><br><small style="color:#cbd5e1">Stream on Linux Mint with zero dual-booting</small></div>
+<button onclick="pick('Fortnite',['Xbox Cloud','GeForce NOW','Amazon Luna'])">▶ Play Fortnite</button></div>
+<input id="q" placeholder="🔍 Search games & verified cloud platforms..." oninput="draw()">
+<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+<button class="sec on" onclick="setF('ALL',this)">All</button><button class="sec" onclick="setF('Xbox Cloud',this)">🟢 Xbox Cloud</button>
+<button class="sec" onclick="setF('GeForce NOW',this)">⚡ GeForce NOW</button><button class="sec" onclick="setF('Amazon Luna',this)">🌙 Amazon Luna</button></div>
+<div class="grid" id="grid"></div></div>
+<div id="vo" class="glass" style="display:none;text-align:center"><button onclick="grape()">🍇 Grape Catcher</button> <button onclick="snake()">🐍 Berry Snake</button>
+<div id="hud" style="margin-top:10px;font-weight:800;color:#4ade80">Pick an offline game!</div><canvas id="cv" width="480" height="300"></canvas></div></div></div>
+<div id="modal" onclick="if(event.target===this)this.style.display='none'"><div class="glass" style="width:360px;text-align:center"><h3 id="mt"></h3><div id="ml"></div></div></div>
+<script>
+const G=[{n:"Fortnite",g:"Battle Royale • Free",p:["Xbox Cloud","GeForce NOW","Amazon Luna"]},{n:"Roblox",g:"Sandbox • Free",p:["GeForce NOW"]},{n:"Rocket League",g:"Car Soccer • Free",p:["GeForce NOW","Amazon Luna"]},{n:"Halo Infinite",g:"Sci-Fi FPS • Free MP",p:["Xbox Cloud","GeForce NOW"]},{n:"Forza Horizon 5",g:"Racing",p:["Xbox Cloud","GeForce NOW"]},{n:"Fall Guys",g:"Party Royale • Free",p:["Xbox Cloud","GeForce NOW","Amazon Luna"]},{n:"Apex Legends",g:"Hero Shooter • Free",p:["GeForce NOW"]},{n:"Genshin Impact",g:"RPG • Free",p:["Xbox Cloud","GeForce NOW"]},{n:"Minecraft Dungeons",g:"Adventure",p:["Xbox Cloud"]},{n:"Starfield",g:"Space RPG",p:["Xbox Cloud","GeForce NOW"]},{n:"Overwatch 2",g:"Team Shooter • Free",p:["Xbox Cloud","GeForce NOW"]},{n:"EA Sports FC 25",g:"Sports",p:["Xbox Cloud","Amazon Luna"]}];
+let pf="ALL";function setF(f,el){pf=f;document.querySelectorAll("#vc .sec").forEach(b=>b.classList.remove("on"));el.classList.add("on");draw()}
+function acc(){for(let k of["grapeful_account","grapeful_user","grapeful_id"]){let v=localStorage.getItem(k);if(v){try{return JSON.parse(v).username||v}catch(e){return v}}}return""}
+function chk(){let u=acc();gate.style.display=u?"none":"block";hub.style.display=u?"block":"none";soBtn.style.display=u?"inline-block":"none";idb.textContent=u?"🍇 "+u:"";if(u)draw()}
+async function si(){let u=gu.value.trim(),p=gp.value.trim();if(!u||!p)return gm.textContent="Enter ID & PIN!";if(window.U&&window.K){try{let r=await fetch(U+"/rest/v1/grapeful_profiles?username=eq."+encodeURIComponent(u),{headers:{apikey:K,Authorization:"Bearer "+K}});let d=await r.json();if(d.length&&d[0].password&&d[0].password!==p)return gm.textContent="Wrong PIN!";if(!d.length)await fetch(U+"/rest/v1/grapeful_profiles",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})})}catch(e){}}localStorage.setItem("grapeful_account",JSON.stringify({username:u}));chk()}
+function so(){["grapeful_account","grapeful_user","grapeful_id"].forEach(k=>localStorage.removeItem(k));chk()}
+function draw(){let s=q.value.toLowerCase();grid.innerHTML=G.filter(x=>x.n.toLowerCase().includes(s)&&(pf=="ALL"||x.p.includes(pf))).map(x=>`<div class="card"><div><b>${x.n}</b><div style="font-size:11px;color:#94a3b8;margin:3px 0 8px">${x.g}</div><div>${x.p.map(t=>`<span class="tag">${t}</span>`).join("")}</div></div><button style="margin-top:10px" onclick='pick(${JSON.stringify(x.n)},${JSON.stringify(x.p)})'>▶ Play</button></div>`).join("")}
+function pick(n,ps){
+  mt.textContent=n;
+  let k=n.toLowerCase(), e=encodeURIComponent(n);
+  const M={
+    "fortnite":{"Xbox Cloud":"https://www.xbox.com/play/games/fortnite/BT5P2X999VH2","GeForce NOW":"https://play.geforcenow.com/games/fortnite","Amazon Luna":"https://luna.amazon.com/game/fortnite"},
+    "roblox":{"GeForce NOW":"https://play.geforcenow.com"},
+    "rocket league":{"GeForce NOW":"https://play.geforcenow.com/games/rocket-league","Amazon Luna":"https://luna.amazon.com/game/rocket-league"},
+    "halo infinite":{"Xbox Cloud":"https://www.xbox.com/play/games/halo-infinite/9PP5G1F0C2B6","GeForce NOW":"https://play.geforcenow.com"},
+    "forza horizon 5":{"Xbox Cloud":"https://www.xbox.com/play/games/forza-horizon-5/9NKX70BBCDRN","GeForce NOW":"https://play.geforcenow.com"},
+    "fall guys":{"Xbox Cloud":"https://www.xbox.com/play/games/fall-guys/9PMXH5249DG5","GeForce NOW":"https://play.geforcenow.com","Amazon Luna":"https://luna.amazon.com/game/fall-guys"},
+    "apex legends":{"GeForce NOW":"https://play.geforcenow.com/games/apex-legends"},
+    "genshin impact":{"Xbox Cloud":"https://www.xbox.com/play/games/genshin-impact/9N7TFFRRZCC9","GeForce NOW":"https://play.geforcenow.com/games/genshin-impact"},
+    "minecraft dungeons":{"Xbox Cloud":"https://www.xbox.com/play/games/minecraft-dungeons/9N8NJ74FZTG9"},
+    "starfield":{"Xbox Cloud":"https://www.xbox.com/play/games/starfield/9NCJSXWZTP88","GeForce NOW":"https://play.geforcenow.com"},
+    "overwatch 2":{"Xbox Cloud":"https://www.xbox.com/play/games/overwatch-2/9P2N57MC619K","GeForce NOW":"https://play.geforcenow.com"},
+    "ea sports fc 25":{"Xbox Cloud":"https://www.xbox.com/play/search?q=EA%20Sports%20FC","Amazon Luna":"https://luna.amazon.com/search?q=EA%20Sports%20FC"}
+  };
+  let def={"Xbox Cloud":"https://www.xbox.com/play/search?q="+e,"GeForce NOW":"https://play.geforcenow.com","Amazon Luna":"https://luna.amazon.com/search?q="+e};
+  let st={"Xbox Cloud":["#15803d","🟢"],"GeForce NOW":["#1d4ed8","⚡"],"Amazon Luna":["#6d28d9","🌙"]};
+  ml.innerHTML=ps.map(pl=>{
+    let url=(M[k]&&M[k][pl])||def[pl];
+    return `<a class="pbtn" style="background:${st[pl][0]}" target="_blank" href="${url}">${st[pl][1]} Play on ${pl}</a>`;
+  }).join("");
+  modal.style.display="flex";
+}
+let tm,ctx=cv.getContext("2d");
+function grape(){clearInterval(tm);let px=200,sc=0,hi=+localStorage.getItem("bp_hi")||0,it=[{x:220,y:0,b:0}];window.onkeydown=e=>{if(e.key=="ArrowLeft")px=Math.max(0,px-30);if(e.key=="ArrowRight")px=Math.min(400,px+30)};tm=setInterval(()=>{ctx.fillStyle="#020617";ctx.fillRect(0,0,480,300);ctx.fillStyle="#a855f7";ctx.fillRect(px,270,80,15);if(Math.random()<.05)it.push({x:Math.random()*450,y:0,b:Math.random()<.25});it.forEach((o,i)=>{o.y+=4;ctx.font="20px sans-serif";ctx.fillText(o.b?"💣":"🍇",o.x,o.y);if(o.y>260&&o.y<290&&o.x>px-10&&o.x<px+80){if(o.b){clearInterval(tm);hud.textContent="💥 Final: "+sc+" | Best: "+hi}else{sc+=10;if(sc>hi){hi=sc;localStorage.setItem("bp_hi",hi)}it.splice(i,1);hud.textContent="🍇 Score: "+sc+" | Best: "+hi}}});it=it.filter(o=>o.y<310)},30);hud.textContent="🍇 Arrows to move! Best: "+hi}
+function snake(){clearInterval(tm);let s=[{x:10,y:7}],dx=1,dy=0,f={x:15,y:7},sc=0;window.onkeydown=e=>{if(e.key=="ArrowUp"&&!dy){dx=0;dy=-1}if(e.key=="ArrowDown"&&!dy){dx=0;dy=1}if(e.key=="ArrowLeft"&&!dx){dx=-1;dy=0}if(e.key=="ArrowRight"&&!dx){dx=1;dy=0}};tm=setInterval(()=>{let h={x:s[0].x+dx,y:s[0].y+dy};if(h.x<0||h.x>23||h.y<0||h.y>14||s.some(p=>p.x==h.x&&p.y==h.y)){clearInterval(tm);hud.textContent="🐍 Score: "+sc;return}s.unshift(h);if(h.x==f.x&&h.y==f.y){sc+=10;f={x:Math.floor(Math.random()*24),y:Math.floor(Math.random()*15)};hud.textContent="🐍 Score: "+sc}else s.pop();ctx.fillStyle="#020617";ctx.fillRect(0,0,480,300);ctx.fillStyle="#4ade80";ctx.fillRect(f.x*20,f.y*20,18,18);ctx.fillStyle="#a855f7";s.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18))},110);hud.textContent="🐍 Arrows to move!"}
+chk();</script></body></html>

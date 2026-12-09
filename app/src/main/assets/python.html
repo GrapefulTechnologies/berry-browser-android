@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Berry Python — Offline Compiler (Grapeful Technologies)</title>
+  <script src="skulpt.min.js"></script>
+  <script src="skulpt-stdlib.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+    header { background: linear-gradient(135deg, #2e1065, #581c87); padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #7e22ce; }
+    header h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #16a34a; color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 800; }
+    button { border: none; border-radius: 9px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 13px; margin-left: 6px; }
+    .run { background: #22c55e; color: #052e16; }
+    .sec { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; min-height: 0; }
+    @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+    .pane { display: flex; flex-direction: column; background: #111827; border: 1px solid #3b0764; border-radius: 14px; overflow: hidden; min-height: 0; }
+    .pane-hdr { background: #1e1b4b; padding: 8px 14px; font-size: 12px; font-weight: 700; color: #c084fc; display: flex; justify-content: space-between; }
+    textarea { flex: 1; background: #0b1120; color: #e2e8f0; border: none; padding: 14px; font-family: monospace; font-size: 14px; line-height: 1.5; resize: none; outline: none; }
+    #term { flex: 1; background: #020617; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; }
+    pre { margin: 0; color: #4ade80; font-family: monospace; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    #in-row { display: none; align-items: center; gap: 6px; margin-top: 6px; }
+    #in-prompt { color: #c084fc; font-family: monospace; font-size: 14px; font-weight: 700; }
+    #in-box { flex: 1; background: #0f172a; color: #fff; border: 1px solid #7e22ce; border-radius: 6px; padding: 5px 8px; font-family: monospace; font-size: 14px; outline: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐍 Berry Python Compiler <span class="badge">100% OFFLINE • NO ADS</span></h1>
+    <div>
+      <button class="run" onclick="runPy()">▶ Run Code (Ctrl+Enter)</button>
+      <button class="sec" onclick="savePy()">💾 Download .py</button>
+      <button class="sec" onclick="clearTerm()">Clear</button>
+    </div>
+  </header>
+  <main>
+    <div class="pane">
+      <div class="pane-hdr"><span>main.py (Auto-Saved Locally)</span><span>Grapeful Technologies</span></div>
+      <textarea id="code" spellcheck="false"></textarea>
+    </div>
+    <div class="pane">
+      <div class="pane-hdr"><span>Interactive Terminal Output</span><span id="status">Ready</span></div>
+      <div id="term">
+        <pre id="out">Click "Run Code" to execute your Python script...</pre>
+        <div id="in-row">
+          <span id="in-prompt">&gt;&gt;&gt;</span>
+          <input id="in-box" autocomplete="off" placeholder="Type answer & press Enter..." />
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const ed = document.getElementById("code"), out = document.getElementById("out"), st = document.getElementById("status");
+    const term = document.getElementById("term"), inRow = document.getElementById("in-row"), inBox = document.getElementById("in-box"), inPrompt = document.getElementById("in-prompt");
+    ed.value = localStorage.getItem("berry_py_code") || 'name = input("What is your name? ")\nprint(f"Hello, {name}! Welcome to Berry Python!")';
+    ed.addEventListener("input", () => localStorage.setItem("berry_py_code", ed.value));
+    ed.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); runPy(); }
+      if (e.key === "Tab") { e.preventDefault(); const s = ed.selectionStart; ed.value = ed.value.substring(0, s) + "    " + ed.value.substring(ed.selectionEnd); ed.selectionStart = ed.selectionEnd = s + 4; }
+    });
+    function outf(t) { out.textContent += t; term.scrollTop = term.scrollHeight; }
+    function builtinRead(x) { if (!Sk.builtinFiles || !Sk.builtinFiles["files"][x]) throw "File not found: " + x; return Sk.builtinFiles["files"][x]; }
+    function termInput(promptText) {
+      return new Promise((resolve) => {
+        inPrompt.textContent = promptText || ">>>";
+        inRow.style.display = "flex";
+        inBox.value = "";
+        inBox.focus();
+        term.scrollTop = term.scrollHeight;
+        inBox.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const val = inBox.value;
+            inRow.style.display = "none";
+            outf((promptText || "") + val + "\n");
+            resolve(val);
+          }
+        };
+      });
+    }
+    function clearTerm() { out.textContent = ""; inRow.style.display = "none"; st.textContent = "Cleared"; }
+    function runPy() {
+      clearTerm();
+      out.style.color = "#4ade80";
+      st.textContent = "Running...";
+      Sk.configure({ output: outf, read: builtinRead, inputfun: termInput, inputfunTakesPrompt: true });
+      Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, ed.value, true))
+        .then(() => { inRow.style.display = "none"; st.textContent = "Finished ✅"; })
+        .catch((err) => { inRow.style.display = "none"; out.style.color = "#f87171"; out.textContent += "\n" + err.toString(); st.textContent = "Error ❌"; });
+    }
+    function savePy() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ed.value], { type: "text/x-python" }));
+      a.download = "berry_project.py"; a.click();
+    }
+  </script>
+</body>
+</html>

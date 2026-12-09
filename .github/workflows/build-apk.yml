@@ -17,5 +17,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BerryBrowser-5.2-apk
+          name: BerryBrowser-5.4-apk
           path: app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,7 @@
+{
+  "startup_mode": "home",
+  "home_url": "berry://home",
+  "search_engine": "https://duckduckgo.com/?q=",
+  "adblock": true,
+  "dark_reader": false
+}
